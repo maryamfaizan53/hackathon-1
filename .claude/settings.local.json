@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell New-Item -ItemType Directory -Path \"frontend\\docs\\module-1-physical-ai\" -Force)",
+      "Bash(powershell New-Item:*)"
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+# Agent Workflow Definition for Chapter Creation
+# Maps the robotics-textbook-writer → ros2-humble-isaac-expert → docusaurus-quiz-generator
+
+name: Chapter Creation Workflow
+description: Automated workflow for generating course chapters with technical validation and quiz generation
+version: 1.0.0
+
+# Workflow parameters that can be customized per chapter
+parameters:
+  chapter_title:
+    type: string
+    description: Title of the chapter to be created
+    required: true
+  module_number:
+    type: integer
+    description: Module number in the curriculum (1-7)
+    required: true
+  chapter_number:
+    type: integer
+    description: Chapter number within the module (1-8)
+    required: true
+  target_audience:
+    type: string
+    enum: ["beginner", "intermediate", "advanced", "expert"]
+    default: "intermediate"
+    description: Target audience for the chapter
+  technology_focus:
+    type: string
+    enum: ["ROS 2", "Isaac Sim", "Gazebo", "Unity", "VLA", "Humanoid Robotics", "Other"]
+    default: "Other"
+    description: Primary technology focus of the chapter
+  include_code_examples:
+    type: boolean
+    default: true
+    description: Whether to include code examples in the chapter
+
+# Workflow steps definition
+steps:
+  # Step 1: Generate chapter content using robotics-textbook-writer
+  - id: generate_content
+    name: Generate Chapter Content
+    agent: robotics-textbook-writer
+    description: Generate the main content for the chapter using the robotics-textbook-writer agent
+    inputs:
+      concept_name: "${parameters.chapter_title}"
+      module_number: "${parameters.module_number}"
+      chapter_number: "${parameters.chapter_number}"
+      target_audience: "${parameters.target_audience}"
+      technology_focus: "${parameters.technology_focus}"
+      include_code_examples: "${parameters.include_code_examples}"
+      max_words: 1500
+    outputs:
+      chapter_content: "${result.content}"
+      citations: "${result.citations}"
+      examples: "${result.examples}"
+      key_points: "${result.key_points}"
+
+  # Step 2: Validate technical accuracy using ros2-humble-isaac-expert
+  - id: validate_technical
+    name: Validate Technical Accuracy
+    agent: ros2-humble-isaac-expert
+    description: Validate the technical content for accuracy, ROS 2 Humble compatibility, and best practices
+    inputs:
+      content_to_validate: "${steps.generate_content.outputs.chapter_content}"
+      technology_domain: "${parameters.technology_focus}"
+      target_audience: "${parameters.target_audience}"
+      ros_distro: "humble"
+    dependencies:
+      - generate_content
+    outputs:
+      validated_content: "${result.validated_content}"
+      technical_issues: "${result.issues}"
+      suggested_improvements: "${result.suggestions}"
+      compatibility_report: "${result.compatibility_report}"
+
+  # Step 3: Generate quizzes using docusaurus-quiz-generator
+  - id: generate_quizzes
+    name: Generate Chapter Quizzes
+    agent: docusaurus-quiz-generator
+    description: Generate multiple-choice questions based on the chapter content
+    inputs:
+      content: "${steps.validate_technical.outputs.validated_content}"
+      num_questions: 5
+      difficulty_level: "${parameters.target_audience}"
+      question_types: ["multiple_choice", "true_false", "fill_in_blank"]
+    dependencies:
+      - validate_technical
+    outputs:
+      quiz_questions: "${result.questions}"
+      answer_key: "${result.answer_key}"
+
+# Post-processing steps
+post_processing:
+  # Combine all outputs into final chapter format
+  - id: format_chapter
+    name: Format Final Chapter
+    description: Combine content, validation results, and quizzes into final chapter format
+    inputs:
+      raw_content: "${steps.validate_technical.outputs.validated_content}"
+      citations: "${steps.generate_content.outputs.citations}"
+      key_points: "${steps.generate_content.outputs.key_points}"
+      technical_issues: "${steps.validate_technical.outputs.technical_issues}"
+      quiz_questions: "${steps.generate_quizzes.outputs.quiz_questions}"
+      chapter_title: "${parameters.chapter_title}"
+      module_number: "${parameters.module_number}"
+      chapter_number: "${parameters.chapter_number}"
+    outputs:
+      final_chapter:
+        title: "${inputs.chapter_title}"
+        module: "${inputs.module_number}"
+        chapter: "${inputs.chapter_number}"
+        content: "${inputs.raw_content}"
+        citations: "${inputs.citations}"
+        key_points: "${inputs.key_points}"
+        technical_validation: "${inputs.technical_issues}"
+        quizzes: "${inputs.quiz_questions}"
+        created_at: "${timestamp}"
+        version: "${workflow.version}"
+
+# Error handling configuration
+error_handling:
+  on_error:
+    - step_id: generate_content
+      fallback: Use template content and flag for manual review
+    - step_id: validate_technical
+      fallback: Proceed with content but mark as unvalidated
+    - step_id: generate_quizzes
+      fallback: Proceed without quizzes but flag for later addition
+
+# Quality assurance checks
+quality_checks:
+  - name: Content Length Check
+    condition: "${length(steps.generate_content.outputs.chapter_content)} > 500"
+    message: "Chapter content should be at least 500 characters"
+  - name: Citation Presence Check
+    condition: "${length(steps.generate_content.outputs.citations)} > 0"
+    message: "Chapter should include at least one citation"
+  - name: Technical Validation Check
+    condition: "${length(steps.validate_technical.outputs.technical_issues)} <= 3"
+    message: "Chapter should have 3 or fewer technical issues"
+  - name: Quiz Generation Check
+    condition: "${length(steps.generate_quizzes.outputs.quiz_questions)} >= 3"
+    message: "Chapter should have at least 3 quiz questions"
+
+# Output configuration
+output:
+  format: docusaurus_markdown
+  destination: "frontend/docs/module-${parameters.module_number}-${normalize_title(get_module_name(parameters.module_number))}/${parameters.chapter_number}-${normalize_title(parameters.chapter_title)}.md"
+  metadata:
+    sidebar_position: "${parameters.chapter_number}"
+    title: "${parameters.chapter_title}"
+    module: "${parameters.module_number}"
+    target_audience: "${parameters.target_audience}"
+    technology_focus: "${parameters.technology_focus}"
+    generated_by: "chapter_creation_workflow_v${workflow.version}"
+
+# Workflow execution metadata
+metadata:
+  created_by: "Physical AI & Humanoid Robotics Course Platform"
+  created_at: "${timestamp}"
+  last_modified: "${timestamp}"
+  status: "active"
+  category: "content_authoring"
+  priority: "high"

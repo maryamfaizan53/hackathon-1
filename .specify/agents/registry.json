@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "created": "2025-12-17",
+  "constitutional_version": "1.0.0",
+  "description": "Registry of all specialized agents used in the Physical AI & Humanoid Robotics course platform, derived from actual agent definitions in .claude/agents/",
+  "agents": [
+    {
+      "name": "robotics-textbook-writer",
+      "type": "claude-code-agent",
+      "file": ".claude/agents/robotics-textbook-writer.md",
+      "model": "sonnet",
+      "purpose": "Generate educational content for ROS 2, Isaac Sim, and Humanoid Robotics that strictly adheres to Panaversity syllabus",
+      "capabilities": [
+        "Educational content generation (2000-2500 words per chapter)",
+        "ROS 2 Humble tutorial authoring",
+        "Isaac Sim integration documentation",
+        "Humanoid robotics conceptual explanations",
+        "Curriculum-aligned content structure"
+      ],
+      "primary_phases": [2],
+      "spec_reference": "specs/ai-intelligence/spec.md",
+      "usage_pattern": "Generate content → Review by ros2-humble-isaac-expert → Generate quiz by docusaurus-quiz-generator"
+    },
+    {
+      "name": "ros2-humble-isaac-expert",
+      "type": "claude-code-agent",
+      "file": ".claude/agents/ros2-humble-isaac-expert.md",
+      "model": "sonnet",
+      "purpose": "Write and review technical content, code blocks, and tutorials for ROS 2 Humble and NVIDIA Isaac Sim",
+      "capabilities": [
+        "ROS 2 Humble compatibility verification",
+        "Python code review with strict typing enforcement",
+        "package.xml and setup.py validation",
+        "Technical concept explanation (the 'why' behind code)",
+        "Hardware constraint consideration",
+        "Diagram suggestions for documentation"
+      ],
+      "primary_phases": [2, 10],
+      "spec_reference": "specs/ai-intelligence/spec.md",
+      "usage_pattern": "Review robotics-textbook-writer output for technical accuracy and ROS 2 compliance"
+    },
+    {
+      "name": "docusaurus-frontend-architect",
+      "type": "claude-code-agent",
+      "file": ".claude/agents/docusaurus-frontend-architect.md",
+      "model": "sonnet",
+      "purpose": "Develop and modify Docusaurus frontend components, implement React hooks for backend integration, handle authentication flows",
+      "capabilities": [
+        "Docusaurus component development",
+        "React hooks implementation for RAG integration",
+        "Authentication flow integration (Better-Auth)",
+        "Docusaurus lifecycle knowledge",
+        "Custom theme and layout modifications",
+        "UI element creation with advanced React patterns"
+      ],
+      "primary_phases": [1, 3, 5, 7],
+      "spec_reference": "specs/course-content/spec.md",
+      "usage_pattern": "Primary agent for all Docusaurus infrastructure and frontend work"
+    },
+    {
+      "name": "ui-ux-expert",
+      "type": "claude-code-agent",
+      "file": ".claude/agents/ui-ux-expert.md",
+      "model": "sonnet",
+      "purpose": "UI/UX design, CSS/SCSS development, accessibility compliance, visual component design",
+      "capabilities": [
+        "UI/UX design for documentation sites",
+        "CSS/SCSS implementation with BEM naming",
+        "WCAG accessibility compliance",
+        "Mobile responsiveness design",
+        "Visual distinction for AI-generated content",
+        "Component styling and theming"
+      ],
+      "primary_phases": [1, 3, 5],
+      "spec_reference": "specs/course-content/spec.md",
+      "usage_pattern": "Collaborate with docusaurus-frontend-architect for styling and UX enhancements"
+    },
+    {
+      "name": "content-personalization-expert",
+      "type": "claude-code-agent",
+      "file": ".claude/agents/content-personalization-expert.md",
+      "model": "sonnet",
+      "purpose": "Implement content personalization logic, including user background adaptation, Roman Urdu translation, and caching strategies",
+      "capabilities": [
+        "Content simplification based on user skill level",
+        "User authentication data integration for RAG",
+        "Fallback strategies for missing profile data",
+        "Roman Urdu translation implementation",
+        "Caching mechanisms for low-latency personalization",
+        "Adaptive learning content strategies"
+      ],
+      "primary_phases": [7, 8, 9],
+      "spec_reference": "specs/chapter-personalization/spec.md, specs/urdu-translation/spec.md",
+      "usage_pattern": "Primary agent for all personalization and translation features"
+    },
+    {
+      "name": "docusaurus-quiz-generator",
+      "type": "claude-code-agent",
+      "file": ".claude/agents/docusaurus-quiz-generator.md",
+      "model": "sonnet",
+      "purpose": "Generate multiple-choice questions (MCQs) and interactive exercises in Docusaurus Quiz plugin format",
+      "capabilities": [
+        "MCQ generation from technical content",
+        "Plausible distractor creation for wrong answers",
+        "Focus on understanding vs. recall questions",
+        "Docusaurus Quiz plugin format compliance",
+        "Educational assessment design"
+      ],
+      "primary_phases": [2, 10],
+      "spec_reference": "specs/ai-intelligence/spec.md",
+      "usage_pattern": "Generate quizzes after robotics-textbook-writer creates chapter content"
+    }
+  ],
+  "agent_phases_matrix": {
+    "phase_0_governance": [],
+    "phase_1_infrastructure": ["docusaurus-frontend-architect", "ui-ux-expert"],
+    "phase_2_content_authoring": ["robotics-textbook-writer", "ros2-humble-isaac-expert", "docusaurus-quiz-generator"],
+    "phase_3_ui_visual": ["docusaurus-frontend-architect", "ui-ux-expert"],
+    "phase_4_rag_backend": [],
+    "phase_5_chat_ui": ["docusaurus-frontend-architect", "ui-ux-expert"],
+    "phase_6_reusable_intelligence": [],
+    "phase_7_authentication": ["docusaurus-frontend-architect", "content-personalization-expert"],
+    "phase_8_chapter_personalization": ["content-personalization-expert"],
+    "phase_9_urdu_translation": ["content-personalization-expert"],
+    "phase_10_qa_validation": ["ros2-humble-isaac-expert", "docusaurus-quiz-generator"],
+    "phase_11_deployment": []
+  },
+  "common_workflows": [
+    {
+      "name": "chapter_content_creation",
+      "description": "Complete workflow for creating a single chapter with technical accuracy and assessment",
+      "steps": [
+        {
+          "step": 1,
+          "agent": "robotics-textbook-writer",
+          "task": "Generate conceptual explanation (2000-2500 words) adhering to Panaversity syllabus"
+        },
+        {
+          "step": 2,
+          "agent": "ros2-humble-isaac-expert",
+          "task": "Review code blocks for ROS 2 Humble compatibility, strict typing, package structure"
+        },
+        {
+          "step": 3,
+          "agent": "docusaurus-quiz-generator",
+          "task": "Generate 3-5 understanding-focused MCQs in Docusaurus Quiz format"
+        }
+      ],
+      "estimated_time": "4-6 hours per chapter",
+      "quality_gates": [
+        "ROS 2 Humble compatibility verified",
+        "All code examples tested and runnable",
+        "Quiz questions assess understanding (not recall)",
+        "Technical accuracy validated against authoritative sources"
+      ]
+    },
+    {
+      "name": "ui_component_development",
+      "description": "Workflow for creating new UI components with accessibility",
+      "steps": [
+        {
+          "step": 1,
+          "agent": "ui-ux-expert",
+          "task": "Design component with WCAG compliance, mobile responsiveness"
+        },
+        {
+          "step": 2,
+          "agent": "docusaurus-frontend-architect",
+          "task": "Implement component in Docusaurus with React hooks, lifecycle integration"
+        }
+      ],
+      "estimated_time": "2-4 hours per component",
+      "quality_gates": [
+        "WCAG 2.1 AA compliance verified",
+        "Mobile responsive on 320px+ viewports",
+        "Semantic HTML structure",
+        "Component tested in Docusaurus context"
+      ]
+    },
+    {
+      "name": "personalized_content_delivery",
+      "description": "Workflow for implementing personalization features",
+      "steps": [
+        {
+          "step": 1,
+          "agent": "docusaurus-frontend-architect",
+          "task": "Implement authentication integration (Better-Auth)"
+        },
+        {
+          "step": 2,
+          "agent": "content-personalization-expert",
+          "task": "Design and implement personalization logic with caching (< 2s latency)"
+        }
+      ],
+      "estimated_time": "1-2 weeks per personalization feature",
+      "quality_gates": [
+        "User data securely handled (no PII in logs)",
+        "Graceful fallback for unauthenticated users",
+        "Response latency < 2 seconds",
+        "Cache hit rate > 70%"
+      ]
+    }
+  ],
+  "notes": [
+    "All agents reference actual definitions in .claude/agents/ directory",
+    "Agent registry is version 1.0.0, aligned with Constitution v1.0.0",
+    "Phases 0, 4, 6, and 11 do not have specialized agents (manual governance, DevOps, or general implementation tasks)",
+    "Agent models default to 'sonnet' as specified in their respective definition files",
+    "Common workflows provide reusable patterns for major development tasks",
+    "Quality gates ensure constitutional compliance (accuracy, reproducibility, accessibility)"
+  ]
+}
